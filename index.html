@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Карта платформы</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='7' fill='%23E8A87C'/><circle cx='16' cy='4' r='3.2' fill='%237FD9BE'/><circle cx='27' cy='11' r='3.2' fill='%238AB4F0'/><circle cx='27' cy='21' r='3.2' fill='%23E5C07B'/><circle cx='16' cy='28' r='3.2' fill='%23C79BE8'/><circle cx='5' cy='21' r='3.2' fill='%23C79BE8'/><circle cx='5' cy='11' r='3.2' fill='%237FD9BE'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #FAF7F2;
+  --bg-panel: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --text: #1A1A18;
+  --text-2: #5A5A54;
+  --text-3: #9A9A90;
+  --border: rgba(0,0,0,0.08);
+  --border-strong: rgba(0,0,0,0.14);
+  --edge-idle: rgba(0,0,0,0.22);
+  --ring-a: rgba(0,0,0,0.06);
+  --ring-b: rgba(0,0,0,0.04);
+  --glow: rgba(226,150,100,0.14);
+
+  --g-endpoint-bg:#EAFBF3; --g-endpoint-border:#178F6B; --g-endpoint-text:#0F6B50;
+  --g-network-bg:#EAF1FE;  --g-network-border:#2F5FC4; --g-network-text:#24499C;
+  --g-detect-bg:#FDF3E2;   --g-detect-border:#B27A12;  --g-detect-text:#8C5D09;
+  --g-intel-bg:#F4EEFC;    --g-intel-border:#7C3FAD;   --g-intel-text:#622F89;
+  --g-awareness-bg:#FDEAF2; --g-awareness-border:#C23573; --g-awareness-text:#8C1F52;
+
+  --hub-bg:#FDEFE3; --hub-border:#C2703A; --hub-text:#9A5527;
+
+  --tag-bg: rgba(0,0,0,0.05);
+  --tag-fg: var(--text-2);
+
+  --font: 'Golos Text', sans-serif;
+  --panel-width: 480px;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.04);
+  --shadow-md: 0 8px 28px rgba(0,0,0,0.10);
+}
+
+[data-theme="dark"] {
+  --bg: #0B0D12;
+  --bg-panel: #10131A;
+  --bg-card: #14171F;
+  --text: #E7E9EE;
+  --text-2: #9AA3B4;
+  --text-3: #5B6373;
+  --border: rgba(255,255,255,0.08);
+  --border-strong: rgba(255,255,255,0.16);
+  --edge-idle: rgba(255,255,255,0.30);
+  --ring-a: rgba(255,255,255,0.05);
+  --ring-b: rgba(255,255,255,0.035);
+  --glow: rgba(232,168,124,0.16);
+
+  --g-endpoint-bg:#101620; --g-endpoint-border:#2E4A44; --g-endpoint-text:#7FD9BE;
+  --g-network-bg:#0E1520;  --g-network-border:#2A3D5C; --g-network-text:#8AB4F0;
+  --g-detect-bg:#191408;   --g-detect-border:#5C4A22;  --g-detect-text:#E5C07B;
+  --g-intel-bg:#150E1C;    --g-intel-border:#4A2E5C;   --g-intel-text:#C79BE8;
+  --g-awareness-bg:#1F0F16; --g-awareness-border:#8C4468; --g-awareness-text:#F0A8C8;
+
+  --hub-bg:#1C1610; --hub-border:#E8A87C; --hub-text:#FFD9BC;
+
+  --tag-bg: rgba(255,255,255,0.06);
+  --shadow: 0 1px 3px rgba(0,0,0,0.4);
+  --shadow-md: 0 8px 28px rgba(0,0,0,0.5);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  padding: 0 22px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  min-height: 52px;
+}
+.topbar-title { font-size: 15px; font-weight: 500; color: var(--text); flex: 1; letter-spacing: .01em; }
+
+.theme-toggle {
+  width: 34px; height: 34px;
+  background: transparent; border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .15s; flex-shrink: 0;
+}
+.theme-toggle:hover { background: var(--tag-bg); }
+.theme-toggle svg { width: 16px; height: 16px; }
+.icon-sun  { display: block; }
+.icon-moon { display: none;  }
+[data-theme="dark"] .icon-sun  { display: none;  }
+[data-theme="dark"] .icon-moon { display: block; }
+
+.lang-switch {
+  display: flex; border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm); overflow: hidden; flex-shrink: 0;
+}
+.lb {
+  padding: 7px 11px; font-size: 11px; font-weight: 500;
+  color: var(--text-2); background: transparent; border: none;
+  cursor: pointer; transition: background .15s, color .15s;
+  font-family: var(--font); letter-spacing: .02em;
+}
+.lb:hover { background: var(--tag-bg); }
+.lb.on { background: var(--text); color: var(--bg-panel); }
+
+/* ── BODY ── */
+.body { display: flex; flex: 1; overflow: hidden; }
+
+.graph-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow: hidden;
+  position: relative;
+  background: radial-gradient(circle at 50% 48%, var(--glow) 0%, transparent 42%), var(--bg);
+}
+
+svg.g { width: 100%; height: 100%; max-width: 660px; max-height: 660px; cursor: default; }
+
+.node-g { cursor: pointer; }
+.node-g circle { transition: filter .15s; }
+.node-g:hover circle { filter: brightness(1.12); }
+
+.edge-hit { cursor: pointer; }
+
+@keyframes ring-spin-fwd { to { transform: rotate(360deg); } }
+@keyframes ring-spin-rev { to { transform: rotate(-360deg); } }
+@keyframes hub-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes flow-dash { to { stroke-dashoffset: -240; } }
+
+.ring-a { animation: ring-spin-fwd 100s linear infinite; transform-box: fill-box; transform-origin: center; }
+.ring-b { animation: ring-spin-rev 140s linear infinite; transform-box: fill-box; transform-origin: center; }
+.hub-core { animation: hub-breathe 4.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.edge-flow { stroke-dasharray: 3 10; animation: flow-dash 3s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ring-a, .ring-b, .hub-core, .edge-flow { animation: none; }
+}
+
+/* ── PANEL ── */
+.panel {
+  width: var(--panel-width);
+  border-left: 1px solid var(--border);
+  background: var(--bg-panel);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.ph { padding: 18px 22px 14px; border-bottom: 1px solid var(--border); }
+.pt { font-size: 17px; font-weight: 500; color: var(--text); line-height: 1.3; letter-spacing: .01em; }
+.ps { font-size: 12px; color: var(--text-3); margin-top: 4px; letter-spacing: .04em; text-transform: uppercase; }
+
+.pb {
+  padding: 18px 22px; flex: 1;
+  display: flex; flex-direction: column; gap: 14px;
+  overflow-y: auto; position: relative;
+}
+.pb-fade {
+  position: sticky; bottom: 0; left: 0; right: 0; height: 48px; margin-top: -48px;
+  background: linear-gradient(to bottom, transparent, var(--bg-panel));
+  pointer-events: none; flex-shrink: 0; transition: opacity .2s;
+}
+.pb-fade.hidden { opacity: 0; }
+.pb::-webkit-scrollbar { width: 4px; }
+.pb::-webkit-scrollbar-track { background: transparent; }
+.pb::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 2px; }
+
+.pbadge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; width: fit-content; }
+.pbadges { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.pdesc { font-size: 13px; color: var(--text-2); line-height: 1.7; font-weight: 300; text-align: justify; }
+.pdesc b { color: var(--text); font-weight: 500; }
+
+.pimg-wrap {
+  min-height: 240px; width: 100%;
+  border-radius: var(--radius); border: 1px solid var(--border);
+  overflow: hidden; cursor: pointer; background: var(--bg);
+  transition: box-shadow .15s; position: relative;
+}
+.pimg-wrap img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.pimg-wrap:hover { box-shadow: var(--shadow-md); }
+.pimg-wrap:hover::after {
+  content: '↗'; position: absolute; top: 8px; right: 10px; font-size: 13px; color: var(--text-2);
+  background: var(--bg-card); width: 24px; height: 24px;
+  display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--border);
+}
+
+.pdiv { border: none; border-top: 1px solid var(--border); }
+.psec { font-size: 10px; color: var(--text-3); text-transform: uppercase; letter-spacing: .1em; }
+
+.plink {
+  font-size: 13px; color: var(--text); text-decoration: none;
+  display: flex; align-items: center; gap: 9px; padding: 7px 0;
+  border-bottom: 1px solid var(--border); transition: color .15s;
+}
+.plink:last-child { border-bottom: none; }
+.plink:hover .plink-text { color: var(--hub-text); text-decoration: underline; }
+.plink-src { width: 24px; height: 24px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.plink-src-official  { background: var(--g-network-bg); }
+.plink-src-community { background: var(--g-endpoint-bg); }
+.plink-mid { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.plink-text { line-height: 1.3; font-size: 13px; }
+.plink-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+.plink-tag { display: inline-flex; background: var(--tag-bg); color: var(--tag-fg); padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 500; white-space: nowrap; }
+.plink-arrow { color: var(--text-3); font-size: 11px; flex-shrink: 0; }
+
+.pempty { font-size: 13px; color: var(--text-3); margin: auto; text-align: center; line-height: 1.9; padding: 32px 12px; font-weight: 300; }
+.pempty-icon { font-size: 26px; display: block; margin-bottom: 12px; opacity: .35; }
+
+.legend { display: flex; gap: 18px; flex-wrap: wrap; padding: 12px 22px; border-top: 1px solid var(--border); background: var(--bg-card); }
+.li { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-3); }
+
+
+/* ── РЕЖИМ ФОКУСА ── */
+.pback {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--hub-text); cursor: pointer;
+  background: none; border: none; padding: 0; margin-bottom: 8px;
+  font-family: var(--font);
+}
+.pback:hover { text-decoration: underline; }
+.focus-hint {
+  position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 6px 14px;
+  font-size: 11px; color: var(--text-3); white-space: nowrap;
+  box-shadow: var(--shadow); pointer-events: none;
+  opacity: 0; transition: opacity .25s;
+}
+.focus-hint.on { opacity: 1; }
+
+/* ── LIGHTBOX ── */
+.lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.75); z-index: 1000; align-items: center; justify-content: center; padding: 24px; }
+.lightbox.open { display: flex; }
+.lightbox-inner { position: relative; max-width: 90vw; max-height: 86vh; border-radius: var(--radius); overflow: hidden; box-shadow: 0 30px 70px rgba(0,0,0,.5); }
+.lightbox-inner img { display: block; max-width: 90vw; max-height: 86vh; object-fit: contain; background: #111; }
+.lightbox-close { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; background: rgba(0,0,0,.6); color: #fff; border: none; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1; }
+.lightbox-close:hover { background: rgba(0,0,0,.85); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="topbar-title" id="topbar-title">Карта платформы</span>
+  <div class="lang-switch">
+    <button class="lb on" id="lb-ru" onclick="setLang('ru')">RU</button>
+    <button class="lb" id="lb-en" onclick="setLang('en')">EN</button>
+  </div>
+  <button class="theme-toggle" onclick="toggleTheme()" title="Переключить тему">
+    <svg class="icon-sun"  viewBox="0 0 16 16" fill="none" stroke="var(--text-2)" stroke-width="1.4" stroke-linecap="round">
+      <circle cx="8" cy="8" r="3.2"/>
+      <line x1="8" y1="1" x2="8" y2="2.6"/><line x1="8" y1="13.4" x2="8" y2="15"/>
+      <line x1="1" y1="8" x2="2.6" y2="8"/><line x1="13.4" y1="8" x2="15" y2="8"/>
+      <line x1="2.93" y1="2.93" x2="4.06" y2="4.06"/><line x1="11.94" y1="11.94" x2="13.07" y2="13.07"/>
+      <line x1="13.07" y1="2.93" x2="11.94" y2="4.06"/><line x1="4.06" y1="11.94" x2="2.93" y2="13.07"/>
+    </svg>
+    <svg class="icon-moon" viewBox="0 0 16 16" fill="none" stroke="var(--text-2)" stroke-width="1.4" stroke-linecap="round">
+      <path d="M13.5 10.5A6 6 0 0 1 5.5 2.5a6 6 0 1 0 8 8z"/>
+    </svg>
+  </button>
+</div>
+
+<div class="body">
+  <div class="graph-wrap">
+    <svg class="g" id="graph" viewBox="0 0 600 600"></svg>
+    <div class="focus-hint" id="focus-hint">Компоненты платформы · клик по фону — выход</div>
+  </div>
+  <div class="panel">
+    <div class="ph">
+      <div class="pt" id="pt">Карта платформы</div>
+      <div class="ps" id="ps">Нажмите на продукт или связь</div>
+    </div>
+    <div class="pb" id="pb">
+      <div class="pempty" id="pempty-initial">
+        <span class="pempty-icon">⬡</span>
+        Нажмите на продукт,<br>чтобы увидеть информацию.<br><br>
+        Нажмите на линию,<br>чтобы увидеть описание<br>интеграции.
+      </div>
+    </div>
+    <div class="pb-fade" id="pb-fade"></div>
+    <div class="legend">
+      <div class="li">
+        <svg width="26" height="14" viewBox="0 0 26 14">
+          <circle cx="13" cy="7" r="7" fill="none" stroke="#178F6B" stroke-width="1" stroke-dasharray="2.5 1.5" opacity=".7"/>
+          <circle cx="13" cy="7" r="4.5" fill="#EAFBF3" stroke="#178F6B" stroke-width="1.2"/>
+        </svg>
+        <span id="leg1">Часть платформы</span>
+      </div>
+      <div class="li">
+        <svg width="30" height="8" viewBox="0 0 30 8">
+          <line x1="2" y1="4" x2="28" y2="4" stroke="#9a9a90" stroke-width="1.5" stroke-dasharray="5 3"/>
+        </svg>
+        <span id="leg2">В будущем</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <div class="lightbox-inner" onclick="event.stopPropagation()">
+    <img id="lightbox-img" src="" alt="">
+    <button class="lightbox-close" onclick="closeLightbox()">×</button>
+    <button id="lb-prev" onclick="lbNav(-1)" style="display:none;position:absolute;left:10px;top:50%;transform:translateY(-50%);width:32px;height:32px;background:rgba(0,0,0,0.5);color:#fff;border:none;border-radius:50%;font-size:18px;cursor:pointer;align-items:center;justify-content:center;">‹</button>
+    <button id="lb-next" onclick="lbNav(1)"  style="display:none;position:absolute;right:10px;top:50%;transform:translateY(-50%);width:32px;height:32px;background:rgba(0,0,0,0.5);color:#fff;border:none;border-radius:50%;font-size:18px;cursor:pointer;align-items:center;justify-content:center;">›</button>
+    <div id="lb-counter" style="position:absolute;bottom:10px;right:12px;background:rgba(0,0,0,0.45);color:#fff;font-size:12px;padding:3px 9px;border-radius:10px;pointer-events:none;"></div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════
+   ЛОКАЛИЗАЦИЯ — ИНТЕРФЕЙСНЫЕ СТРОКИ
+   ══════════════════════════════════════════════════════ */
+let lang = 'ru';
+
+const UI = {
+  ru: {
+    topbarTitle: 'Карта платформы',
+    panelDefaultTitle: 'Карта платформы',
+    panelDefaultHint: 'Нажмите на продукт или связь',
+    emptyText: 'Нажмите на продукт,<br>чтобы увидеть информацию.<br><br>Нажмите на линию,<br>чтобы увидеть описание<br>интеграции.',
+    legendPlatform: 'Часть платформы',
+    legendFuture: 'В будущем',
+    focusHint: 'Компоненты платформы · клик по фону — выход',
+    badgePlatform: 'Платформа',
+    badgePartOfPlatform: 'Часть платформы',
+    defaultProductCategory: 'Продукт',
+    defaultComponentCategory: 'Компонент платформы',
+    defaultEdgeCategory: 'Интеграция',
+    plannedCategory: 'Планируется',
+    linksHeader: 'Полезные ссылки',
+    sourceOfficial: 'официальный',
+    sourceCommunity: 'сообщество',
+    backToOsmp: '← OSMP'
+  },
+  en: {
+    topbarTitle: 'Platform Map',
+    panelDefaultTitle: 'Platform Map',
+    panelDefaultHint: 'Click a product or a connection',
+    emptyText: 'Click a product<br>to see its details.<br><br>Click a line<br>to see integration<br>details.',
+    legendPlatform: 'Part of the platform',
+    legendFuture: 'Planned',
+    focusHint: 'Platform components · click the background to exit',
+    badgePlatform: 'Platform',
+    badgePartOfPlatform: 'Part of the platform',
+    defaultProductCategory: 'Product',
+    defaultComponentCategory: 'Platform component',
+    defaultEdgeCategory: 'Integration',
+    plannedCategory: 'Planned',
+    linksHeader: 'Useful links',
+    sourceOfficial: 'official',
+    sourceCommunity: 'community',
+    backToOsmp: '← OSMP'
+  }
+};
+
+/* достаёт локализованное значение поля объекта с суффиксами Ru/En */
+function loc(obj, keyRu, keyEn) {
+  if (!obj) return '';
+  return lang === 'ru' ? (obj[keyRu] || '') : (obj[keyEn] || obj[keyRu] || '');
+}
+
+/* ══════════════════════════════════════════════════════
+   КОНФИГ — ГРУППЫ
+   ══════════════════════════════════════════════════════ */
+const GROUPS = [
+  { id:'endpoint',  bgVar:'--g-endpoint-bg', borderVar:'--g-endpoint-border', textVar:'--g-endpoint-text', products:['KSC','EPP','EDR','MDR'] },
+  { id:'network',   bgVar:'--g-network-bg',  borderVar:'--g-network-border',  textVar:'--g-network-text',  products:['NGFW','SD-WAN','KATA/NDR'] },
+  { id:'detection', bgVar:'--g-detect-bg',   borderVar:'--g-detect-border',   textVar:'--g-detect-text',   products:['SIEM','Sandbox','VM'] },
+  { id:'intel',     bgVar:'--g-intel-bg',    borderVar:'--g-intel-border',    textVar:'--g-intel-text',    products:['CyberTrace','TIP'] },
+  { id:'awareness', bgVar:'--g-awareness-bg',borderVar:'--g-awareness-border',textVar:'--g-awareness-text',products:['ASAP'] }
+];
+
+const GROUP_NAMES = {
+  endpoint:  { ru:'Защита эндпоинтов',   en:'Endpoint Protection' },
+  network:   { ru:'Сеть и периметр',     en:'Network & Perimeter' },
+  detection: { ru:'Обнаружение угроз',   en:'Threat Detection' },
+  intel:     { ru:'Threat Intelligence', en:'Threat Intelligence' },
+  awareness: { ru:'Осведомлённость',     en:'Security Awareness' }
+};
+
+/* ══════════════════════════════════════════════════════
+   КОНФИГ — ПРОДУКТЫ НА ОРБИТЕ
+   platform: true → пунктирная обводка «Часть платформы»
+   Картинки: imgRu / imgEn — раздельные пути для каждой локали
+   Ссылки: url (для RU) + urlEn (для EN, опционально — если не задан, используется url)
+   ══════════════════════════════════════════════════════ */
+const PRODUCTS = {
+  'KSC': {
+    group: 'endpoint', platform: true,
+    nameRu: 'KSC', nameEn: 'KSC',
+    descRu: '<b>Kaspersky Security Center (KSC)</b> предназначен для централизованного решения основных задач по управлению и обслуживанию системы защиты сети организации, построенной на базе KES.',
+    descEn: '<b>Kaspersky Security Center (KSC)</b> is designed to centrally manage and maintain the organization\u2019s protection system built on Kaspersky Endpoint Security (KES).',
+    links: [
+      { labelRu:'Документация KSC Windows', labelEn:'KSC for Windows documentation', url:'https://support.kaspersky.ru/ksc/15.1?page=main', urlEn:'https://support.kaspersky.com/ksc/15.1?page=main' },
+      { labelRu:'Документация KSC Linux', labelEn:'KSC for Linux documentation', url:'https://support.kaspersky.ru/ksc-linux/16.3?page=main', urlEn:'https://support.kaspersky.com/ksc-linux/16.3?page=main' },
+      { source:'community', labelRu:'Телеграм чат сообщества', labelEn:'Community chat', url:'https://t.me/kb2bc' },
+    ]
+  },
+  'EPP': {
+    group: 'endpoint', platform: false,
+    nameRu: 'EPP (KES)', nameEn: 'EPP (KES)',
+    descRu: '<b>Kaspersky Endpoint Security (KES)</b> - защита серверов и рабочих мест от вредоносного ПО и других угроз компьютерной безопасности.',
+    descEn: '<b>Kaspersky Endpoint Security (KES)</b> protects servers and workstations against malware and other computer security threats.',
+    links: [
+      { labelRu:'Страница решения', labelEn:'Product page', url:'https://www.kaspersky.ru/small-to-medium-business-security/endpoint-advanced', urlEn:'https://www.kaspersky.com/small-to-medium-business-security/endpoint-advanced' },
+      { labelRu:'Документация KES for Windows', labelEn:'KES for Windows documentation', url:'https://support.kaspersky.ru/kes-for-windows/14.1?page=main', urlEn:'https://support.kaspersky.com/kes-for-windows/14.1?page=main' },
+      { labelRu:'Документация KES for Linux', labelEn:'KES for Linux documentation', url:'https://support.kaspersky.ru/kes-for-linux/12.5.0?page=main', urlEn:'https://support.kaspersky.com/kes-for-linux/12.5.0?page=main' },
+      { labelRu:'Документация KES for Mac', labelEn:'KES for Mac documentation', url:'https://support.kaspersky.ru/kes-for-mac/12.2.1?page=main', urlEn:'https://support.kaspersky.com/kes-for-mac/12.2.1?page=main' },
+      { source:'community', labelRu:'Телеграм чат сообщества', labelEn:'Community chat', url:'https://t.me/kb2bc' },
+    ]
+  },
+  'EDR': {
+    group: 'endpoint', platform: true,
+    nameRu: 'EDR', nameEn: 'EDR',
+    descRu: '<b>Kaspersky EDR Expert</b> – это надежное решение для кибербезопасности, которое защищает вашу корпоративную ИТ-инфраструктуру от сложных киберугроз, в том числе тех, которые не могут быть обнаружены EPP-программами, установленными на корпоративных активах.',
+    descEn: '<b>Kaspersky EDR Expert</b> is a reliable cybersecurity solution that protects your corporate IT infrastructure against sophisticated cyberthreats, including those that cannot be detected by EPP software installed on corporate assets.',
+    links: [
+      { labelRu:'Страница решения', labelEn:'Product page', url:'https://www.kaspersky.ru/enterprise-security/endpoint-detection-response-edr', urlEn:'https://www.kaspersky.com/enterprise-security/endpoint-detection-response-edr' },
+      { labelRu:'Документация KEDR Expert (on-premises)', labelEn:'KEDR Expert (on-premises) documentation', url:'https://support.kaspersky.ru/kedr-expert-on-premise/8.2?page=help', urlEn:'https://support.kaspersky.com/kedr-expert-on-premise/8.2?page=help' },
+      { source:'community', labelRu:'База знаний сообщества KEDR', labelEn:'KEDR community knowledge base', url:'https://antiapt-community.ru/' },
+      { source:'community', labelRu:'Телеграм чат сообщества', labelEn:'Community chat', url:'https://t.me/kb2bc/11968' },
+    ]
+  },
+  'MDR': {
+    group: 'endpoint', platform: false,
+    nameRu: 'MDR', nameEn: 'MDR',
+    descRu: '<b>Kaspersky Managed Detection and Response</b> - это экспертный сервис для круглосуточного мониторинга, обнаружения и расследования сложных кибератак и быстрого реагирования на них.<br><br><b>MDR</b> позволяет усилить существующие средства защиты благодаря обнаружению угроз силами экспертов «Лаборатории Касперского». Сервис позволяет повысить уровень безопасности OT- и ИТ инфраструктур вне зависимости от размера организации и сферы ее деятельности.',
+    descEn: '<b>Kaspersky Managed Detection and Response</b> is an expert service providing round-the-clock monitoring, detection and investigation of sophisticated cyberattacks, as well as rapid response to them.<br><br><b>MDR</b> strengthens existing protection tools by adding threat detection performed by Kaspersky experts. The service helps raise the security level of both OT and IT infrastructure regardless of an organization\u2019s size or industry.',
+    links: [
+      { labelRu:'Страница решения', labelEn:'Product page', url:'https://www.kaspersky.ru/enterprise-security/managed-detection-and-response', urlEn:'https://www.kaspersky.com/enterprise-security/managed-detection-and-response' },
+      { labelRu:'Документация MDR', labelEn:'MDR documentation', url:'https://support.kaspersky.ru/mdr', urlEn:'https://support.kaspersky.com/mdr' },
+      { source:'community', labelRu:'Телеграм чат сообщества', labelEn:'Community chat', url:'https://t.me/kb2bc' },
+    ]
+  },
+  'NGFW': {
+    group: 'network', platform: false,
+    nameRu: 'NGFW', nameEn: 'NGFW',
+    descRu: '<b>Kaspersky NGFW</b> - программно-аппаратный комплекс, устройство безопасности сети, которое включает в себя не только традиционные функции сетевого экрана, но и передовые механизмы защиты сети для обнаружения и предотвращения угроз. Решение предназначено для обеспечения безопасности и контроля сетевого трафика в корпоративных сетях.',
+    descEn: '<b>Kaspersky NGFW</b> is a hardware-and-software network security appliance that combines traditional firewall functions with advanced network protection mechanisms for threat detection and prevention. The solution is designed to secure and control network traffic in corporate networks.',
+    links: [
+      { labelRu:'Страница решения', labelEn:'Product page', url:'https://www.kaspersky.ru/enterprise-security/ngfw?icid=materialsngfw', urlEn:'https://www.kaspersky.com/enterprise-security/ngfw?icid=materialsngfw' },
+      { labelRu:'Документация Kaspersky NGFW', labelEn:'Kaspersky NGFW documentation', url:'https://support.kaspersky.ru/ngfw/1.3?page=help', urlEn:'https://support.kaspersky.com/ngfw/1.3?page=help' },
+      { source:'community', labelRu:'Телеграм чат сообщества', labelEn:'Community chat', url:'https://t.me/kb2bc/33645' },
+    ]
+  },
+  'SD-WAN': {
+    group: 'network', platform: false,
+    nameRu: 'SD-WAN', nameEn: 'SD-WAN',
+    descRu: '<b>Kaspersky SD-WAN</b> — программно-определяемое решение для построения и защиты глобальных сетей организации. Объединяет функции маршрутизации, оптимизации каналов связи и сетевой безопасности распределённой инфраструктуры.',
+    descEn: '<b>Kaspersky SD-WAN</b> is a software-defined solution for building and protecting an organization\u2019s wide-area network. It combines routing, link optimization and network security functions for distributed infrastructure.',
+    links: [
+      { labelRu:'Документация SD-WAN', labelEn:'SD-WAN documentation', url:'https://support.kaspersky.ru/sd-wan/3.0', urlEn:'https://support.kaspersky.com/sd-wan/3.0' },
+    ]
+  },
+  'KATA/NDR': {
+    group: 'network', platform: false,
+    nameRu: 'KATA / NDR', nameEn: 'KATA / NDR',
+    descRu: '<b>Kaspersky Anti Targeted Attack</b> — решение, предназначенное для защиты IT-инфраструктуры организации и своевременного обнаружения таких угроз, как атаки "нулевого дня", целевые атаки и сложные целевые атаки advanced persistent threats.<br><br><b>Network Detection and Response</b> — функциональный блок платформы KATA, обеспечивающий защиту внутренней сети предприятия.',
+    descEn: '<b>Kaspersky Anti Targeted Attack</b> is a solution designed to protect an organization\u2019s IT infrastructure and provide timely detection of threats such as zero-day attacks, targeted attacks and sophisticated advanced persistent threats.<br><br><b>Network Detection and Response</b> is a functional module of the KATA platform that protects the enterprise\u2019s internal network.',
+    links: [
+      { labelRu:'Страница решения', labelEn:'Product page', url:'https://www.kaspersky.ru/enterprise-security/anti-targeted-attack-platform', urlEn:'https://www.kaspersky.com/enterprise-security/anti-targeted-attack-platform' },
+      { labelRu:'Документация KATA и NDR', labelEn:'KATA 8.0 documentation', url:'https://support.kaspersky.ru/kata/8.0?page=main', urlEn:'https://support.kaspersky.com/kata/8.0?page=main' },
+      { source:'community', labelRu:'База знаний сообщества KATA', labelEn:'KATA community knowledge base', url:'https://antiapt-community.ru/' },
+      { source:'community', labelRu:'Телеграм чат сообщества', labelEn:'Community chat', url:'https://t.me/kb2bc/11968' },
+    ]
+  },
+  'SIEM': {
+    group: 'detection', platform: true,
+    nameRu: 'SIEM (KUMA)', nameEn: 'SIEM (KUMA)',
+    descRu: '<b>Kaspersky Unified Monitoring and Analysis Platform (KUMA)</b> — это комплексное программное решение, сочетающее в себе следующие функциональные возможности: <br>-&nbsp;получение, обработка и хранение событий информационной безопасности; <br>-&nbsp;анализ и корреляция поступающих данных;<br>-&nbsp;поиск по полученным событиям;<br>-&nbsp;создание уведомлений о выявлении признаков угроз информационной безопасности.',
+    descEn: '<b>Kaspersky Unified Monitoring and Analysis Platform (KUMA)</b> is a comprehensive software solution combining the following capabilities: <br>-&nbsp;collecting, processing and storing security events; <br>-&nbsp;analyzing and correlating incoming data;<br>-&nbsp;searching through collected events;<br>-&nbsp;generating alerts when signs of information security threats are detected.',
+    links: [
+      { labelRu:'Страница продукта', labelEn:'Product page', url:'https://lp.kaspersky.com/ru/kuma/', urlEn:'https://lp.kaspersky.com/en/kuma/' },
+      { labelRu:'Документация KUMA', labelEn:'KUMA documentation', url:'https://support.kaspersky.ru/kuma/4.6?page=main', urlEn:'https://support.kaspersky.com/kuma/4.6?page=main' },
+      { source:'community', labelRu:'База знаний сообщества KUMA', labelEn:'KUMA community knowledge base', url:'https://kb.kuma-community.ru/' },
+      { source:'community', labelRu:'Телеграм чат сообщества KUMA', labelEn:'KUMA Community chat', url:'https://t.me/kumasiem' },
+    ]
+  },
+  'Sandbox': {
+    group: 'detection', platform: false,
+    nameRu: 'Sandbox', nameEn: 'Sandbox',
+    descRu: '<b>KATA Sandbox</b> — безопасная изолированная среда для динамического анализа подозрительных объектов. Входит в состав платформы <b>KATA</b> и используется для обнаружения новых и ранее неизвестных угроз.',
+    descEn: '<b>KATA Sandbox</b> is a safe, isolated environment for the dynamic analysis of suspicious objects. It is part of the <b>KATA</b> platform and is used to detect new and previously unknown threats.',
+    links: [
+      { labelRu:'Страница решения', labelEn:'Product page', url:'https://www.kaspersky.ru/enterprise-security/anti-targeted-attack-platform', urlEn:'https://www.kaspersky.com/enterprise-security/anti-targeted-attack-platform' },
+      { labelRu:'Документация KATA Sandbox', labelEn:'KATA Sandbox documentation', url:'https://support.kaspersky.ru/kata/8.0?page=main', urlEn:'https://support.kaspersky.com/kata/8.0?page=main' },
+    ]
+  },
+  'VM': {
+    group: 'detection', platform: false,
+    nameRu: 'VM', nameEn: 'VM',
+    descRu: '<b>Kaspersky Vulnerability Management</b> - новое решение «Лаборатории Касперского» корпоративного уровня для централизованного управления уязвимостями в ИТ-инфраструктуре организации.<br><br>Решение помогает выявлять и устранять уязвимости, приоритизировать их с учетом реальных рисков и автоматизировать процессы исправления',
+    descEn: '<b>Kaspersky Vulnerability Management</b> is Kaspersky\u2019s new enterprise-grade solution for centralized vulnerability management across an organization\u2019s IT infrastructure.<br><br>The solution helps discover and remediate vulnerabilities, prioritize them based on real-world risk, and automate remediation processes.',
+    links: [
+      { labelRu:'Страница решения', labelEn:'Product page', url:'https://www.kaspersky.ru/enterprise-security/vulnerability-management', urlEn:'https://www.kaspersky.com/enterprise-security/vulnerability-management' },
+      { labelRu:'Документация Kaspersky VM', labelEn:'Kaspersky VM documentation', url:'https://support.kaspersky.ru/vm/1.0', urlEn:'https://support.kaspersky.com/vm/1.0' },
+    ]
+  },
+  'CyberTrace': {
+    group: 'intel', platform: false,
+    nameRu: 'CyberTrace', nameEn: 'CyberTrace',
+    descRu: '<b>Kaspersky CyberTrace</b> — это платформа анализа киберугроз, обеспечивающая агрегацию индикаторов компрометации из различных источников, в том числе из потоков данных об угрозах «Лаборатории Касперского», и интеграцию с SIEM-системами для автоматического поиска индикаторов компрометации (IoC) в журналах событий безопасности и формирования уведомлений об инцидентах в рамках существующих процессов центра информационной безопасности организации.',
+    descEn: '<b>Kaspersky CyberTrace</b> is a threat analysis platform that aggregates indicators of compromise from various sources, including Kaspersky threat data feeds, and integrates with SIEM systems to automatically search for indicators of compromise (IoCs) in security event logs and generate incident alerts as part of the organization\u2019s existing security operations processes.',
+    links: [
+      { labelRu:'Страница решения', labelEn:'Product page', url:'https://lp.kaspersky.com/ru/threat-intelligence/', urlEn:'https://lp.kaspersky.com/en/threat-intelligence/' },
+      { labelRu:'Документация Kaspersky CyberTrace', labelEn:'Kaspersky CyberTrace documentation', url:'https://support.kaspersky.ru/cyber-trace/5.3?page=help', urlEn:'https://support.kaspersky.com/cyber-trace/5.3?page=help' },
+      { labelRu:'Документация Kaspersky Threat Data Feeds', labelEn:'Kaspersky Threat Data Feeds documentation', url:'https://tip.kaspersky.com/Help/Doc_data/ru-RU/DataFeeds.htm', urlEn:'https://tip.kaspersky.com/Help/Doc_data/en-US/DataFeeds.htm' },
+      { source:'community', labelRu:'Телеграм чат сообщества', labelEn:'Community chat', url:'https://t.me/kb2bc/11977' },
+    ]
+  },
+  'TIP': {
+    group: 'intel', platform: false,
+    nameRu: 'TIP', nameEn: 'TIP',
+    descRu: '<b>Kaspersky Threat Intelligence Portal (Kaspersky TIP)</b> предоставляет актуальные аналитические данные о киберугрозах, объектах, на которые они направлены, их взаимосвязях и индикаторах.',
+    descEn: '<b>Kaspersky Threat Intelligence Portal (Kaspersky TIP)</b> provides up-to-date analytical data on cyberthreats, their targets, relationships and indicators.',
+    links: [
+      { labelRu:'Страница решения', labelEn:'Product page', url:'https://lp.kaspersky.com/ru/threat-intelligence/', urlEn:'https://lp.kaspersky.com/en/threat-intelligence/' },
+      { labelRu:'Документация Kaspersky Threat Intelligence Portal', labelEn:'Kaspersky Threat Intelligence Portal documentation', url:'https://tip.kaspersky.com/Help/Doc_data/ru-RU/KTIP.htm', urlEn:'https://tip.kaspersky.com/Help/Doc_data/en-US/KTIP.htm' },
+      { labelRu:'Kaspersky Threat Intelligence Portal', labelEn:'Kaspersky Threat Intelligence Portal', url:'https://tip.kaspersky.com' },
+      { labelRu:'Kaspersky Open Threat Intelligence Portal', labelEn:'Kaspersky Open Threat Intelligence Portal', url:'https://opentip.kaspersky.com/' },
+      { source:'community', labelRu:'Телеграм чат сообщества', labelEn:'Community chat', url:'https://t.me/kb2bc/11977' },
+    ]
+  },
+  'ASAP': {
+    group: 'awareness', platform: false,
+    nameRu: 'ASAP', nameEn: 'ASAP',
+    descRu: '<b>Kaspersky Automated Security Awareness Platform (ASAP)</b> — платформа для онлайн-обучения, с помощью которой пользователи усваивают правила соблюдения информационной безопасности и тренируются на практических примерах.',
+    descEn: '<b>Kaspersky Automated Security Awareness Platform (ASAP)</b> is an online training platform that helps users learn information security rules and practice them with hands-on exercises.',
+    links: [
+      { labelRu:'Страница решения', labelEn:'Product page', url:'https://www.k-asap.com/ru', urlEn:'https://www.k-asap.com/en' },
+      { labelRu:'Документация Kaspersky ASAP', labelEn:'Kaspersky ASAP documentation', url:'https://support.kaspersky.ru/kasap/1.0?page=help', urlEn:'https://support.kaspersky.com/kasap/1.0?page=help' },
+    ]
+  }
+};
+
+/* ══════════════════════════════════════════════════════
+   КОНФИГ — ЦЕНТРАЛЬНЫЙ ПРОДУКТ (ПЛАТФОРМА)
+   ══════════════════════════════════════════════════════ */
+const CENTER_PRODUCT = {
+  id: 'OSMP',
+  categoryRu: 'Платформа', categoryEn: 'Platform',
+  nameRu: 'OSMP', nameEn: 'OSMP',
+  descRu: '<b>OSMP</b> — единая платформа, объединяющая продукты Kaspersky. Обеспечивает централизованное управление, единый интерфейс и совместную работу интегрированных решений.',
+  descEn: '<b>OSMP</b> is a unified platform that brings Kaspersky products together. It provides centralized management, a single interface, and seamless interoperability between integrated solutions.',
+  links: [
+    { labelRu:'Документация Kaspersky Symphony XDR', labelEn:'Kaspersky Symphony XDR documentation', url:'https://support.kaspersky.ru/xdr-expert/2.2', urlEn:'https://support.kaspersky.com/xdr-expert/2.2' },
+    { source: 'community', labelRu:'Документация OSMP', labelEn:'OSMP documentation (community)', url:'https://kb.kuma-community.ru/shelves/smp' },
+  ],
+  imgRu: 'img/osmp/main.png',
+  imgEn: 'img/osmp/main_en.png',
+};
+
+/* ══════════════════════════════════════════════════════
+   КОНФИГ — ОБЩЕПЛАТФОРМЕННЫЕ КОМПОНЕНТЫ OSMP
+   Отображаются в карточке OSMP; клик открывает карточку компонента
+   Поддерживают те же поля, что и продукты: descRu/descEn, imgRu/imgEn, links, sections
+   ══════════════════════════════════════════════════════ */
+const PLATFORM_COMPONENTS = {
+  'CDT': {
+    categoryRu: 'Компонент платформы', categoryEn: 'Platform component',
+    nameRu: 'CDT — Common Deployment Tool', nameEn: 'CDT — Common Deployment Tool',
+    descRu: '<b>Common Deployment Tool (CDT)</b> — компонент унифицированного развёртывания продуктов платформы и управления поставкой. Отвечает за установку, обновление и согласованную доставку компонентов в инфраструктуру заказчика.<br><br>Развёртывание перестаёт быть отдельным проектом под каждый продукт: компоненты устанавливаются по единому сценарию, а обновления приходят согласованно и не требуют ручной синхронизации версий. Это сокращает срок внедрения и снижает риск ошибок конфигурации при вводе новых решений в эксплуатацию.',
+    descEn: '<b>Common Deployment Tool (CDT)</b> is the platform\u2019s unified component for product deployment and delivery management. It handles installation, updates and the coordinated delivery of components across the customer\u2019s infrastructure.<br><br>Deployment stops being a separate project for every product: components are installed using a single scenario, and updates arrive in a coordinated way without manual version synchronization. This shortens implementation time and reduces the risk of configuration errors when bringing new solutions into operation.',
+    links: [],
+  },
+  'AM': {
+    categoryRu: 'Компонент платформы', categoryEn: 'Platform component',
+    nameRu: 'AM — Asset Management', nameEn: 'AM — Asset Management',
+    descRu: '<b>Asset Management (AM)</b> — единый реестр активов платформы. Компонент собирает и хранит сведения об устройствах инфраструктуры, обеспечивая согласованное представление активов для всех интегрированных решений.<br><br>Данные об активах собираются один раз и переиспользуются всеми продуктами платформы вместо дублирования в каждой системе. Аналитик видит полный контекст устройства прямо в карточке инцидента — состав ПО, принадлежность, уязвимости, — что ускоряет оценку значимости события и принятие решения о реагировании.',
+    descEn: '<b>Asset Management (AM)</b> is the platform\u2019s unified asset registry. The component collects and stores information about infrastructure devices, providing a consistent view of assets for every integrated solution.<br><br>Asset data is collected once and reused by all platform products instead of being duplicated in each system separately. An analyst sees the full context of a device right in the incident card — software composition, ownership, vulnerabilities — which speeds up assessing the significance of an event and deciding how to respond.',
+    links: [],
+    imgRu: ['img/osmp/am/am_1.png', 'img/osmp/am/am_2.png'],
+    imgEn: ['img/osmp/am/am_1_en.png', 'img/osmp/am/am_2_en.png'],
+  },
+  'IRP': {
+    categoryRu: 'Компонент платформы', categoryEn: 'Platform component',
+    nameRu: 'IRP — Incident Response Platform', nameEn: 'IRP — Incident Response Platform',
+    descRu: '<b>Incident Response Platform (IRP)</b> — компонент управления реагированием на инциденты. Обеспечивает ведение карточек инцидентов, маршрутизацию задач между аналитиками и выполнение плейбуков — сценариев, объединяющих несколько действий в единую последовательность.<br><br>Реагирование перестаёт зависеть от того, кто именно из команды разбирает инцидент: типовые сценарии выполняются одинаково и автоматически, а ход работ фиксируется. Это сокращает время отклика, делает процесс воспроизводимым и даёт руководителю прозрачную картину загрузки команды и статуса расследований.',
+    descEn: '<b>Incident Response Platform (IRP)</b> is the component responsible for incident response management. It maintains incident cards, routes tasks between analysts, and executes playbooks — scenarios that combine several actions into a single sequence.<br><br>Response no longer depends on which team member is handling the incident: typical scenarios run the same way every time and fully automatically, while progress is logged along the way. This shortens response time, makes the process reproducible, and gives managers a transparent view of team workload and investigation status.',
+    links: [],
+    imgRu: ['img/osmp/irp/irp_1.png', 'img/osmp/irp/irp_2.png', 'img/osmp/irp/irp_3.png'],
+    imgEn: ['img/osmp/irp/irp_1_en.png', 'img/osmp/irp/irp_2_en.png', 'img/osmp/irp/irp_3_en.png'],
+  },
+  'NWC': {
+    categoryRu: 'Компонент платформы', categoryEn: 'Platform component',
+    nameRu: 'NWC — New Web Console', nameEn: 'NWC — New Web Console',
+    descRu: '<b>New Web Console (NWC)</b> — единый веб-интерфейс платформы. Компонент предоставляет общую точку входа для работы со всеми интегрированными продуктами и их данными.<br><br>Специалисту не нужно держать открытыми несколько консолей и запоминать особенности каждой: настройка защиты, разбор инцидентов и построение отчётов выполняются в одном окне с единой логикой навигации. Это экономит время аналитиков, снижает порог входа для новых сотрудников и уменьшает вероятность ошибки при переключении между системами.',
+    descEn: '<b>New Web Console (NWC)</b> is the platform\u2019s unified web interface. The component provides a single entry point for working with all integrated products and their data.<br><br>Specialists no longer need to keep several consoles open and remember the quirks of each one: configuring protection, handling incidents and building reports all happen in one window with a consistent navigation logic. This saves analysts\u2019 time, lowers the learning curve for new hires, and reduces the chance of mistakes caused by switching between systems.',
+    links: [],
+    imgRu: ['img/osmp/nwc/nwc.png'],
+    imgEn: ['img/osmp/nwc/nwc_en.png'],
+  },
+  'IAM': {
+    categoryRu: 'Компонент платформы', categoryEn: 'Platform component',
+    nameRu: 'IAM — Identity and Access Management', nameEn: 'IAM — Identity and Access Management',
+    descRu: '<b>Identity and Access Management (IAM)</b> — компонент управления учётными записями и правами доступа. Обеспечивает единую аутентификацию и разграничение полномочий для всех продуктов платформы.<br><br>Права выдаются и отзываются в одном месте, а не отдельно в каждой консоли, что исключает ситуацию с забытой активной учётной записью уволившегося сотрудника. Единый вход упрощает повседневную работу специалистов, а централизованный аудит действий помогает соответствовать требованиям регуляторов и внутренним политикам безопасности.',
+    descEn: '<b>Identity and Access Management (IAM)</b> is the component responsible for account and access rights management. It provides unified authentication and role-based access control for every platform product.<br><br>Rights are granted and revoked in one place instead of separately in each console, which rules out situations where a departed employee\u2019s account stays active somewhere unnoticed. Single sign-on simplifies day-to-day work for specialists, and centralized action auditing helps meet regulatory requirements and internal security policies.',
+    links: [],
+    imgRu: ['img/osmp/iam/iam.png'],
+    imgEn: ['img/osmp/iam/iam_en.png'],
+  }
+};
+
+/* ══════════════════════════════════════════════════════
+   КОНФИГ — СВЯЗИ (орбита → центр)
+   future: true → пунктир
+   ══════════════════════════════════════════════════════ */
+const EDGES = [
+  { product: 'KSC', future: false,
+    descRu: '<b>Kaspersky Security Center (KSC)</b> входит в состав платформы и отвечает за управление защитой конечных точек. При этом внешний по отношению к платформе <b>KSC</b> может быть подключён к платформенному в иерархию «главный — подчинённый»: в этом случае управление и реагирование распространяются и на устройства, находящиеся под контролем дочернего Сервера Администрирования.<br><br>Это позволяет подключить к платформе уже существующую инфраструктуру управления защитой, не разворачивая её заново. Организации с распределённой структурой или несколькими площадками получают единую точку контроля без миграции и простоя, а сложившиеся процессы администрирования сохраняются в неизменном виде.',
+    descEn: '<b>Kaspersky Security Center (KSC)</b> is part of the platform and manages endpoint protection. An external KSC — one not deployed as part of the platform — can also be linked to the platform\u2019s own KSC in a parent-child hierarchy: in that case, management and response extend to devices controlled by the child Administration Server as well.<br><br>This lets you connect an already-deployed protection management infrastructure to the platform without redeploying it from scratch. Organizations with a distributed structure or multiple sites get a single point of control without migration or downtime, while established administration processes remain unchanged.',
+    sections: [], links: [
+      { labelRu:'Место KSC в архитектуре OSMP', labelEn:'KSC\u2019s place in the OSMP architecture', url:'https://support.kaspersky.ru/xdr-expert/2.2/247191', urlEn:'https://support.kaspersky.com/xdr-expert/2.2/247191' },
+      { labelRu:'Иерархия KSC в OSMP', labelEn:'KSC hierarchy in OSMP', url:'https://support.kaspersky.ru/xdr-expert/2.2/155205', urlEn:'https://support.kaspersky.com/xdr-expert/2.2/155205' },
+      { source: 'community', labelRu:'Интеграция KSC с OSMP', labelEn:'KSC and OSMP integration (community)', url:'https://kb.kuma-community.ru/books/integracii-v-smp/page/integraciia-s-vnesnim-serverom-ksc' },
+    ],
+    imgRu: 'img/osmp-ksc/main.png',
+    imgEn: 'img/osmp-ksc/main_en.png',
+  },
+  { product: 'EPP', future: false,
+    descRu: 'Через встроенный <b>Kaspersky Security Center (KSC)</b> платформа осуществляет управление и реагирование на конечных точках под управлением <b>Kaspersky Endpoint Security</b> для Windows, Linux, macOS и других поддерживаемых платформ.<br><br>Администратору не нужно переключаться между консолями, чтобы применить политику или отреагировать на угрозу: настройка защиты всего парка устройств, независимо от операционной системы, выполняется из одного интерфейса. Это сокращает время на рутинные операции и снижает риск ошибки из-за рассинхронизации политик между разными консолями.',
+    descEn: 'Through the built-in <b>Kaspersky Security Center (KSC)</b>, the platform manages and responds to threats on endpoints running <b>Kaspersky Endpoint Security</b> for Windows, Linux, macOS and other supported platforms.<br><br>Administrators no longer need to switch between consoles to apply a policy or respond to a threat: configuring protection for the entire device fleet, regardless of operating system, is done from a single interface. This cuts time spent on routine operations and reduces the risk of errors caused by policies falling out of sync across different consoles.',
+    sections: [], links: [
+      { labelRu:'Управление устройствами через OSMP', labelEn:'Managing devices through OSMP', url:'https://support.kaspersky.ru/xdr-expert/2.2/177914', urlEn:'https://support.kaspersky.com/xdr-expert/2.2/177914' },
+    ],
+    imgRu: 'img/osmp-epp/main.png',
+    imgEn: 'img/osmp-epp/main_en.png',
+  },
+  { product: 'EDR', future: false,
+    descRu: '<b>Kaspersky Endpoint Detection and Response (EDR)</b> является частью платформы и отвечает за сбор телеметрии с конечных хостов и реагирование на угрозы. Решение строит графы расследования как на уровне отдельного хоста, так и по инциденту целиком. Платформа дополняет это возможностью автоматизировать реагирование с помощью плейбуков — сценариев, объединяющих несколько действий в единую последовательность.<br><br>Аналитик видит полную картину развития атаки, а не разрозненные срабатывания, и восстанавливает цепочку событий в наглядном виде вместо ручной сборки по логам. Типовые сценарии реагирования при этом выполняются автоматически, что сокращает время от обнаружения до сдерживания угрозы и высвобождает экспертов для действительно сложных расследований.',
+    descEn: '<b>Kaspersky Endpoint Detection and Response (EDR)</b> is part of the platform and is responsible for collecting telemetry from endpoint hosts and responding to threats. The solution builds investigation graphs both at the level of an individual host and for an incident as a whole. The platform adds the ability to automate response using playbooks — scenarios that combine several actions into a single sequence.<br><br>An analyst sees the full picture of how an attack developed rather than isolated triggers, and reconstructs the event chain visually instead of assembling it by hand from logs. Typical response scenarios run automatically, which shortens the time from detection to containment and frees up experts for genuinely complex investigations.',
+    sections: [], links: [
+      { labelRu:'Документация KEDR Expert on-premises', labelEn:'KEDR Expert on-premises documentation', url:'https://support.kaspersky.ru/kedr-expert-on-premise/8.2', urlEn:'https://support.kaspersky.com/kedr-expert-on-premise/8.2' },
+    ],
+    imgRu: 'img/osmp-edr/main.png',
+    imgEn: 'img/osmp-edr/main_en.png',
+  },
+  { product: 'MDR', future: false,
+    descRu: 'Интеграция позволяет создавать инциденты в <b>Kaspersky MDR</b> на основе инцидентов, зарегистрированных в <b>XDR</b> платформы. Переданный инцидент поступает на анализ облачному SOC «Лаборатории Касперского».<br><br>Внутренняя команда получает возможность привлечь внешнюю экспертизу точечно — по тем инцидентам, где это действительно нужно, не передавая на сторону весь поток событий. Это особенно ценно в нерабочие часы и при разборе сложных случаев, требующих подтверждения гипотезы: организация усиливает свои возможности расследования, не расширяя штат и сохраняя контроль над тем, какие данные покидают периметр.',
+    descEn: 'The integration allows creating incidents in <b>Kaspersky MDR</b> based on incidents registered in the platform\u2019s <b>XDR</b>. The forwarded incident is then analyzed by the Kaspersky cloud SOC.<br><br>The in-house team gets the option to bring in outside expertise selectively — only for the incidents where it\u2019s genuinely needed — without offloading the entire event stream to a third party. This is especially valuable outside business hours and when investigating complex cases that require hypothesis confirmation: the organization strengthens its investigative capacity without growing headcount and while keeping control over what data leaves the perimeter.',
+    sections: [], links: [
+      { labelRu:'Создание MDR-инцидентов в XDR', labelEn:'Creating MDR incidents in XDR', url:'https://support.kaspersky.ru/xdr-expert/2.2/316016', urlEn:'https://support.kaspersky.com/xdr-expert/2.2/316016' },
+    ],
+    imgRu: 'img/osmp-mdr/main.png',
+    imgEn: 'img/osmp-mdr/main_en.png',
+  },
+  { product: 'NGFW', future: false,
+    descRu: 'Платформа выступает консолью управления для <b>Kaspersky NGFW</b> через специальный плагин. При соответствующем уровне лицензирования становятся доступны хранение и анализ событий межсетевого экрана, построение дашбордов и отчётов, а также реагирование через плейбуки — например, автоматическая блокировка IP-адреса.<br><br>Управление сетевой защитой перестаёт быть отдельным контуром: настройка периметра, анализ его событий и ответные действия выполняются там же, где и работа с конечными точками. Это повышает удобство эксплуатации, экономит время аналитиков и позволяет реагировать на сетевые угрозы в том же темпе, что и на угрозы уровня хоста.<br><br><b>NGFW 1.2 и 1.3 поддерживают интеграцию с OSMP 2.1. Версия OSMP 2.2 не поддерживается.</b>',
+    descEn: 'The platform acts as a management console for <b>Kaspersky NGFW</b> through a dedicated plugin. Depending on the licensing tier, it also enables storing and analyzing firewall events, building dashboards and reports, and responding through playbooks — for example, automatically blocking an IP address.<br><br>Network protection management stops being a separate silo: configuring the perimeter, analyzing its events and taking response actions all happen in the same place as endpoint work. This improves day-to-day usability, saves analysts\u2019 time, and lets teams respond to network threats at the same pace as host-level threats.<br><br><b>NGFW 1.2 and 1.3 support integration with OSMP 2.1. OSMP 2.2 is not supported.</b>',
+    sections: [], links: [
+      { labelRu:'Установка плагина', labelEn:'Installing the plugin', url:'https://support.kaspersky.ru/xdr-expert/2.2/176101', urlEn:'https://support.kaspersky.com/xdr-expert/2.2/176101' },
+      { labelRu:'Реагирование на NGFW', labelEn:'Responding on NGFW', url:'https://support.kaspersky.ru/xdr-expert/2.2/298990', urlEn:'https://support.kaspersky.com/xdr-expert/2.2/298990' },
+    ],
+    imgRu: 'img/osmp-ngfw/main.png',
+    imgEn: 'img/osmp-ngfw/main_en.png',
+  },
+  { product: 'SD-WAN', future: false,
+    descRu: 'Платформа обеспечивает управление и мониторинг <b>Kaspersky SD-WAN</b> в едином интерфейсе наряду с остальными сетевыми компонентами. Отдельная консоль для распределённой сети больше не требуется.<br><br>Это особенно ценно для организаций с множеством филиалов: состояние каналов связи, политики маршрутизации и события безопасности сети видны в том же месте, где ведётся работа с остальной инфраструктурой, что упрощает эксплуатацию и ускоряет диагностику проблем на удалённых площадках.',
+    descEn: 'The platform provides management and monitoring of <b>Kaspersky SD-WAN</b> in a single interface alongside the other network components. A separate console for the distributed network is no longer needed.<br><br>This is especially valuable for organizations with many branch offices: link status, routing policies and network security events are visible in the same place as the rest of the infrastructure work, which simplifies operations and speeds up troubleshooting at remote sites.',
+    sections: [], links: [
+      { labelRu:'Документация SD-WAN', labelEn:'SD-WAN documentation', url:'https://support.kaspersky.ru/sd-wan/3.0', urlEn:'https://support.kaspersky.com/sd-wan/3.0' },
+    ],
+    imgRu: 'img/osmp-sd-wan/main.png',
+    imgEn: 'img/osmp-sd-wan/main_en.png',
+  },
+  { product: 'KATA/NDR', future: true,
+    descRu: 'Интеграция платформы противодействия целевым атакам <b>KATA</b> и модуля сетевого обнаружения <b>NDR</b> запланирована на 2027 год.<br><br>После её реализации платформа получит видимость на уровне сетевого трафика в дополнение к телеметрии конечных точек, что позволит выявлять горизонтальное перемещение злоумышленника и коммуникацию с командными серверами — сценарии, которые сложно обнаружить, опираясь только на данные с хостов.',
+    descEn: 'Integration of the Kaspersky Anti Targeted Attack platform (<b>KATA</b>) and its Network Detection and Response module (<b>NDR</b>) with the platform is planned for 2027.<br><br>Once implemented, the platform will gain network-traffic-level visibility in addition to endpoint telemetry, making it possible to detect lateral movement and communication with command-and-control servers — scenarios that are difficult to catch relying on host data alone.',
+    sections: [], links: [
+    ],
+    imgRu: 'img/osmp-kata/main.png',
+    imgEn: 'img/osmp-kata/main_en.png',
+  },
+  { product: 'SIEM', future: false,
+    descRu: '<b>SIEM (KUMA)</b> является функциональным компонентом платформы и отвечает за централизованный сбор, хранение, корреляцию и визуализацию событий от различных источников, включая телеметрию <b>EDR</b>.<br><br>Благодаря этому события из разных средств защиты анализируются в едином потоке: корреляционный движок сопоставляет данные с конечных точек, из сети и от сторонних систем и выявляет связи, незаметные при разборе каждого источника по отдельности. Организация получает достоверную картину состояния ИБ, а вместе с ней — основу для соблюдения требований регуляторов по хранению и анализу событий.',
+    descEn: '<b>SIEM (KUMA)</b> is a functional component of the platform responsible for the centralized collection, storage, correlation and visualization of events from various sources, including <b>EDR</b> telemetry.<br><br>As a result, events from different protection tools are analyzed in a single stream: the correlation engine cross-references data from endpoints, the network and third-party systems and surfaces connections that would go unnoticed if each source were reviewed separately. The organization gets a reliable picture of its security posture, along with a foundation for meeting regulatory requirements around event storage and analysis.',
+    sections: [], links: [
+      { labelRu:'Место SIEM в архитектуре OSMP', labelEn:'SIEM\u2019s place in the OSMP architecture', url:'https://support.kaspersky.ru/xdr-expert/2.2/247191', urlEn:'https://support.kaspersky.com/xdr-expert/2.2/247191' },
+      { labelRu:'Работа с компонентом SIEM в OSMP', labelEn:'Working with the SIEM component in OSMP', url:'https://support.kaspersky.ru/xdr-expert/2.2/264668', urlEn:'https://support.kaspersky.com/xdr-expert/2.2/264668' },
+      { source:'community', labelRu:'Установка сервисов SIEM для OSMP', labelEn:'Installing SIEM services for OSMP (community)', url:'https://kb.kuma-community.ru/books/ustanovka-smp/page/sozdanie-servisov-kuma-dlia-smp' },
+    ],
+    imgRu: 'img/osmp-siem/main.png',
+    imgEn: 'img/osmp-siem/main_en.png',
+  },
+  { product: 'Sandbox', future: false,
+    descRu: 'Платформа позволяет подключить <b>KATA Sandbox</b> для проверки подозрительных файлов, в том числе объектов, полученных от <b>EDR</b> и <b>KES</b>. При этом та же песочница может параллельно обслуживать внешние по отношению к платформе решения — например, <b>KATA</b>.<br><br>Организация получает дополнительный уровень обнаружения новых и ранее неизвестных угроз, не разворачивая отдельную инфраструктуру под каждое решение. Один пул ресурсов песочницы обслуживает несколько продуктов сразу, что снижает стоимость владения и упрощает эксплуатацию.',
+    descEn: 'The platform lets you connect <b>KATA Sandbox</b> to check suspicious files, including objects submitted by <b>EDR</b> and <b>KES</b>. The same sandbox can simultaneously serve solutions outside the platform — <b>KATA</b>, for example.<br><br>The organization gains an additional layer of detection for new and previously unknown threats without deploying separate infrastructure for every solution. A single pool of sandbox resources serves several products at once, which lowers the total cost of ownership and simplifies operations.',
+    sections: [], links: [
+      { labelRu:'Управление компонентом Sandbox в OSMP', labelEn:'Managing the Sandbox component in OSMP', url:'https://support.kaspersky.ru/xdr-expert/2.2/303138', urlEn:'https://support.kaspersky.com/xdr-expert/2.2/303138' },
+      { source:'community', labelRu:'Интеграция Sandbox с OSMP', labelEn:'Sandbox and OSMP integration (community)', url:'https://kb.kuma-community.ru/books/integracii-v-smp/page/integraciia-s-sandbox' },
+    ],
+    imgRu: 'img/osmp-sandbox/main.png',
+    imgEn: 'img/osmp-sandbox/main_en.png',
+  },
+  { product: 'VM', future: true,
+    descRu: 'Полноценная интеграция <b>Kaspersky Vulnerability Management</b> в платформу запланирована на 2027 год. Уже сейчас доступна передача событий сканирования в платформу с помощью компонента SIEM и их визуализация.<br><br>Даже на текущем этапе это даёт аналитику важный контекст: разбирая инцидент, он видит, какие уязвимости присутствуют на затронутом активе, и может оценить, был ли использован конкретный вектор. После полной интеграции управление уязвимостями станет частью единого цикла — от обнаружения слабого места до его устранения и проверки результата.',
+    descEn: 'Full integration of <b>Kaspersky Vulnerability Management</b> with the platform is planned for 2027. Forwarding scan events to the platform through the SIEM component, along with their visualization, is already available today.<br><br>Even at this stage it gives analysts important context: while investigating an incident, they can see which vulnerabilities are present on the affected asset and assess whether a specific vector was exploited. After full integration, vulnerability management will become part of a single cycle — from discovering a weakness to remediating it and verifying the result.',
+    sections: [], links: [],
+    imgRu: 'img/osmp-vm/main.png',
+    imgEn: 'img/osmp-vm/main_en.png',
+  },
+  { product: 'CyberTrace', future: false,
+    descRu: 'Интерфейс <b>Kaspersky CyberTrace</b> встраивается непосредственно в платформу. Сам продукт отвечает за сопоставление индикаторов компрометации, встречающихся в событиях, с потоками данных об угрозах.<br><br>Обогащение происходит автоматически и на потоке, поэтому аналитик получает контекст сразу в карточке события, а не после ручного поиска по внешним источникам. Работа со статистикой обнаружений и настройка потоков данных ведутся в том же окне, без переключения между интерфейсами, — приоритизация расследований становится быстрее и точнее.',
+    descEn: 'The <b>Kaspersky CyberTrace</b> interface is embedded directly into the platform. The product itself matches indicators of compromise found in events against threat data feeds.<br><br>Enrichment happens automatically and in real time, so an analyst gets context right in the event card instead of searching external sources manually. Working with detection statistics and configuring data feeds happens in the same window, without switching between interfaces — investigation prioritization becomes faster and more accurate.',
+    sections: [], links: [
+      { labelRu:'Интеграция интерфейса CyberTrace в OSMP', labelEn:'Integrating the CyberTrace interface into OSMP', url:'https://support.kaspersky.ru/xdr-expert/2.2/264916', urlEn:'https://support.kaspersky.com/xdr-expert/2.2/264916' },
+      { labelRu:'Обогащение IoC контекстом с помощью CyberTrace в OSMP', labelEn:'Enriching IoCs with context using CyberTrace in OSMP', url:'https://support.kaspersky.ru/xdr-expert/2.2/264913', urlEn:'https://support.kaspersky.com/xdr-expert/2.2/264913' },
+      { source: 'community', labelRu:'Интеграция интерфейса CyberTrace в OSMP', labelEn:'Integrating the CyberTrace interface into OSMP (community)', url:'https://kb.kuma-community.ru/books/integracii-v-smp/page/integraciia-s-cybertrace-gui' },
+    ],
+    imgRu: 'img/osmp-ct/main.png',
+    imgEn: 'img/osmp-ct/main_en.png',
+  },
+  { product: 'TIP', future: false,
+    descRu: 'Интеграция с <b>Kaspersky Threat Lookup</b> позволяет аналитикам запрашивать информацию об индикаторах компрометации вручную, а при необходимости — автоматизировать эти запросы через плейбуки. Кроме того, <b>TIP</b> предоставляет детальное описание обнаружения и правила детектирования <b>EDR</b>, доступные прямо из карточки алерта или инцидента.<br><br>Вместо того чтобы искать сведения об индикаторе на стороне, аналитик получает экспертизу «Лаборатории Касперского» в один клик из интерфейса расследования. Доступ к логике самих правил детектирования помогает точнее интерпретировать срабатывание, быстрее отсеивать ложные срабатывания и лучше понимать техники, которыми пользуется злоумышленник.',
+    descEn: 'Integration with <b>Kaspersky Threat Lookup</b> lets analysts request indicator-of-compromise information manually, or automate these requests through playbooks if needed. <b>TIP</b> also provides detailed detection descriptions and <b>EDR</b> detection rules, available directly from an alert or incident card.<br><br>Instead of searching for indicator information elsewhere, an analyst gets Kaspersky\u2019s expertise in a single click from within the investigation interface. Access to the underlying detection rule logic helps interpret a trigger more accurately, dismiss false positives faster, and better understand the techniques an attacker is using.',
+    sections: [], links: [
+      { labelRu:'Интеграция TIP с OSMP', labelEn:'TIP and OSMP integration', url:'https://support.kaspersky.ru/xdr-expert/2.2/264621', urlEn:'https://support.kaspersky.com/xdr-expert/2.2/264621' },
+    ],
+    imgRu: 'img/osmp-tip/main.png',
+    imgEn: 'img/osmp-tip/main_en.png',
+  },
+  { product: 'ASAP', future: false,
+    descRu: 'Платформа отображает данные <b>Kaspersky ASAP</b> о прохождении пользователями курсов по информационной безопасности прямо в карточке пользователя. Это позволяет учитывать уровень осведомлённости человека при разборе связанных с ним инцидентов.<br><br>Аналитик получает дополнительный контекст: если пользователь не прошёл актуальный курс по фишингу, а инцидент связан именно с переходом по вредоносной ссылке, это меняет приоритет разбора и подсказывает, кого стоит направить на дополнительное обучение в первую очередь. Для этого аналитику доступна возможность сразу из платформы переместить пользователя в соответствующую группу обучения.',
+    descEn: 'The platform displays <b>Kaspersky ASAP</b> data on users\u2019 completed security awareness courses directly in the user card. This makes it possible to factor in a person\u2019s awareness level when reviewing incidents related to them.<br><br>An analyst gets extra context: if a user hasn\u2019t completed the current phishing course and the incident involves clicking a malicious link, that changes the investigation\u2019s priority and points to who should be sent for additional training first. The analyst can move the user into the appropriate training group directly from the platform.',
+    sections: [], links: [
+      { labelRu:'Документация Kaspersky ASAP', labelEn:'Kaspersky ASAP documentation', url:'https://support.kaspersky.ru/kasap/1.0?page=help', urlEn:'https://support.kaspersky.com/kasap/1.0?page=help' },
+    ],
+    imgRu: 'img/osmp-asap/main.png',
+    imgEn: 'img/osmp-asap/main_en.png',
+  }
+];
+
+/* ══════════════════════════════════════════════════════
+   РЕНДЕР
+   ══════════════════════════════════════════════════════ */
+const CX = 300, CY = 300, R = 232, NR = 32, CNR = 46;
+
+function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function getGroup(pid) {
+  return GROUPS.find(g => g.products.includes(pid));
+}
+
+function computeLayout() {
+  const prods = Object.keys(PRODUCTS);
+  const N = prods.length;
+  const pos = {};
+  prods.forEach((p, i) => {
+    const angle = -Math.PI / 2 + (2 * Math.PI * i / N);
+    pos[p] = { x: CX + R * Math.cos(angle), y: CY + R * Math.sin(angle) };
+  });
+  return pos;
+}
+
+function svgEl(tag, attrs) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return el;
+}
+
+let activeNode = null;
+let focusMode = false;        /* режим фокуса: показаны компоненты платформы */
+let activeComponent = null;   /* ключ выбранного компонента */
+let activeEdge = null;
+
+
+/* ══════════════════════════════════════════════════════
+   РЕЖИМ ФОКУСА: КОМПОНЕНТЫ ПЛАТФОРМЫ
+   ══════════════════════════════════════════════════════ */
+const COMP_R = 118, COMP_NR = 27;
+
+function componentLayout() {
+  const keys = Object.keys(PLATFORM_COMPONENTS);
+  const N = keys.length;
+  const pos = {};
+  keys.forEach((k, i) => {
+    const angle = -Math.PI / 2 + (2 * Math.PI * i / N);
+    pos[k] = { x: CX + COMP_R * Math.cos(angle), y: CY + COMP_R * Math.sin(angle) };
+  });
+  return pos;
+}
+
+function renderComponents(svg, defs) {
+  const pos = componentLayout();
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+  /* орбита компонентов */
+  svg.appendChild(svgEl('circle', {
+    cx: CX, cy: CY, r: COMP_R, fill: 'none',
+    stroke: cssVar('--hub-border'), 'stroke-width': 1,
+    'stroke-dasharray': '2 6', opacity: 0.35
+  }));
+
+  /* лучи от центра к компонентам */
+  Object.keys(PLATFORM_COMPONENTS).forEach(k => {
+    const p = pos[k];
+    svg.appendChild(svgEl('line', {
+      x1: CX, y1: CY, x2: p.x, y2: p.y,
+      stroke: cssVar('--hub-border'), 'stroke-width': 1, opacity: 0.4
+    }));
+  });
+
+  /* узлы компонентов */
+  Object.keys(PLATFORM_COMPONENTS).forEach(k => {
+    const p = pos[k];
+    const isActive = activeComponent === k;
+    const grp = svgEl('g', { class: 'node-g' });
+    grp.addEventListener('click', (ev) => { ev.stopPropagation(); selectComponent(k); });
+
+    grp.appendChild(svgEl('circle', {
+      cx: p.x, cy: p.y, r: COMP_NR - 1,
+      fill: 'var(--bg)', stroke: 'none'
+    }));
+    grp.appendChild(svgEl('circle', {
+      cx: p.x, cy: p.y, r: COMP_NR,
+      fill: isActive ? cssVar('--hub-border') : cssVar('--hub-bg'),
+      stroke: cssVar('--hub-border'),
+      'stroke-width': isActive ? 2 : 1.2
+    }));
+
+    const txt = svgEl('text', {
+      x: p.x, y: p.y + 4, 'text-anchor': 'middle',
+      'font-size': '11', 'font-weight': '500', 'letter-spacing': '.02em',
+      fill: isActive ? (dark ? '#14171F' : cssVar('--bg')) : cssVar('--hub-text'),
+      'font-family': "'Golos Text', sans-serif"
+    });
+    txt.textContent = k;
+    grp.appendChild(txt);
+
+    svg.appendChild(grp);
+  });
+}
+
+function enterFocus() {
+  focusMode = true;
+  activeComponent = null;
+  document.getElementById('focus-hint').classList.add('on');
+  renderGraph();
+}
+
+function exitFocus() {
+  focusMode = false;
+  activeComponent = null;
+  document.getElementById('focus-hint').classList.remove('on');
+  renderGraph();
+}
+
+function selectComponent(key) {
+  activeComponent = (activeComponent === key) ? null : key;
+  if (activeComponent) renderComponentPanel(key);
+  else updatePanel('OSMP', null);
+  renderGraph();
+}
+
+function renderComponentPanel(key) {
+  const c = PLATFORM_COMPONENTS[key];
+  if (!c) return;
+  const pt = document.getElementById('pt');
+  const ps = document.getElementById('ps');
+  const pb = document.getElementById('pb');
+  pb.scrollTop = 0;
+  pt.textContent = loc(c, 'nameRu', 'nameEn');
+  ps.textContent = loc(c, 'categoryRu', 'categoryEn') || UI[lang].defaultComponentCategory;
+  pb.innerHTML = `
+    <button class="pback" onclick="selectComponent('${key}')">${UI[lang].backToOsmp}</button>
+    <div class="pbadges">
+      <span class="pbadge" style="background:${cssVar('--hub-bg')};color:${cssVar('--hub-text')};border:1px solid ${cssVar('--hub-border')};">${loc(c, 'categoryRu', 'categoryEn') || UI[lang].defaultComponentCategory}</span>
+    </div>
+    ${imageHTML(c.imgRu, c.imgEn)}
+    <p class="pdesc">${loc(c, 'descRu', 'descEn')}</p>
+    ${sectionsHTML(c.sections)}
+    ${linkHTML(c.links)}`;
+}
+
+function renderGraph() {
+  const svg = document.getElementById('graph');
+  svg.innerHTML = '';
+
+  const pos = computeLayout();
+
+  const defs = svgEl('defs', {});
+  svg.appendChild(defs);
+
+  /* decorative rotating rings */
+  svg.appendChild(svgEl('circle', { cx: CX, cy: CY, r: R + 26, fill: 'none', stroke: 'var(--ring-a)', 'stroke-width': 1, 'stroke-dasharray': '1 8', class: 'ring-a' }));
+  svg.appendChild(svgEl('circle', { cx: CX, cy: CY, r: R - 20, fill: 'none', stroke: 'var(--ring-b)', 'stroke-width': 1, 'stroke-dasharray': '2 16', class: 'ring-b' }));
+  svg.appendChild(svgEl('circle', { cx: CX, cy: CY, r: R, fill: 'none', stroke: 'var(--border)', 'stroke-width': 1 }));
+
+  /* внешний слой графа: приглушается в режиме фокуса */
+  const outer = svgEl('g', focusMode ? { opacity: 0.15, 'pointer-events': 'none' } : {});
+  svg.appendChild(outer);
+
+  /* edges */
+  EDGES.forEach((e, i) => {
+    const p = pos[e.product];
+    if (!p) return;
+    const isActiveEdge = activeEdge && activeEdge.product === e.product;
+    const g = getGroup(e.product);
+    const edgeColor = isActiveEdge ? cssVar(g.textVar) : cssVar('--edge-idle');
+    const gradId = 'edge-grad-' + i;
+
+    const grad = svgEl('linearGradient', {
+      id: gradId, gradientUnits: 'userSpaceOnUse',
+      x1: CX, y1: CY, x2: p.x, y2: p.y
+    });
+    grad.innerHTML = `<stop offset="0%" stop-color="${edgeColor}" stop-opacity="0"/><stop offset="100%" stop-color="${edgeColor}" stop-opacity="1"/>`;
+    defs.appendChild(grad);
+
+    const sw = isActiveEdge ? 2.4 : 1.5;
+    const line = svgEl('line', {
+      x1: p.x, y1: p.y, x2: CX, y2: CY,
+      stroke: `url(#${gradId})`, 'stroke-width': sw,
+      ...(e.future ? { 'stroke-dasharray': isActiveEdge ? '3 7' : '5 6' } : {})
+    });
+
+    const hit = svgEl('line', { x1: p.x, y1: p.y, x2: CX, y2: CY, stroke: 'transparent', 'stroke-width': 16, class: 'edge-hit' });
+    hit.addEventListener('click', () => selectEdge(e));
+    line.style.cursor = 'pointer';
+    line.addEventListener('click', () => selectEdge(e));
+
+    outer.appendChild(line);
+    outer.appendChild(hit);
+
+    if (isActiveEdge && !e.future) {
+      const flow = svgEl('line', {
+        x1: p.x, y1: p.y, x2: CX, y2: CY,
+        stroke: cssVar(g.textVar), 'stroke-width': 1.6, opacity: 0.9, class: 'edge-flow'
+      });
+      flow.style.pointerEvents = 'none';
+      outer.appendChild(flow);
+    }
+  });
+
+  /* soft hub glow disc */
+  const hubGlow = svgEl('radialGradient', { id: 'hub-glow-r', cx: '50%', cy: '50%', r: '50%' });
+  hubGlow.innerHTML = `<stop offset="0%" stop-color="${cssVar('--hub-border')}" stop-opacity="0.28"/><stop offset="100%" stop-color="${cssVar('--hub-border')}" stop-opacity="0"/>`;
+  defs.appendChild(hubGlow);
+  svg.appendChild(svgEl('circle', { cx: CX, cy: CY, r: CNR + 46, fill: 'url(#hub-glow-r)' }));
+
+  /* orbit nodes */
+  Object.keys(PRODUCTS).forEach(pid => {
+    const p = pos[pid];
+    const g = getGroup(pid);
+    const prod = PRODUCTS[pid];
+    const isActive = activeNode === pid;
+
+    const grp = svgEl('g', { class: 'node-g' });
+    grp.addEventListener('click', () => selectNode(pid));
+
+    if (prod.platform) {
+      grp.appendChild(svgEl('circle', {
+        cx: p.x, cy: p.y, r: NR + 10,
+        fill: 'none', stroke: cssVar(g.textVar),
+        'stroke-width': 1.6, 'stroke-dasharray': '2.5 4', opacity: 0.85
+      }));
+    }
+
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+    grp.appendChild(svgEl('circle', {
+      cx: p.x, cy: p.y, r: NR,
+      fill: isActive ? cssVar(dark ? g.textVar : g.borderVar) : cssVar(g.bgVar),
+      stroke: cssVar(dark ? g.textVar : g.borderVar),
+      'stroke-width': isActive ? (dark ? 2 : 1.6) : 1
+    }));
+
+    const lines = pid.length > 8 ? splitLabel(pid) : [pid];
+    lines.forEach((ln, i) => {
+      const yOff = lines.length === 1 ? 4 : -4 + i * 13;
+      const txt = svgEl('text', {
+        x: p.x, y: p.y + yOff,
+        'text-anchor': 'middle',
+        'font-size': pid.length > 8 ? '9.5' : '11',
+        'font-weight': '500',
+        'letter-spacing': '.02em',
+        fill: isActive ? (dark ? '#14171F' : cssVar('--bg')) : cssVar(g.textVar),
+        'font-family': "'Golos Text', sans-serif"
+      });
+      txt.textContent = ln;
+      grp.appendChild(txt);
+    });
+
+    outer.appendChild(grp);
+  });
+
+  /* компоненты платформы (режим фокуса) */
+  if (focusMode) renderComponents(svg, defs);
+
+  /* center hub */
+  const c = CENTER_PRODUCT;
+  const isActiveCenter = activeNode === 'OSMP';
+  const cGrp = svgEl('g', { class: 'node-g' });
+  cGrp.addEventListener('click', () => selectNode('OSMP'));
+
+  cGrp.appendChild(svgEl('circle', {
+    cx: CX, cy: CY, r: CNR + 12, fill: 'none', stroke: cssVar('--hub-border'), 'stroke-width': 1, 'stroke-dasharray': '1 5', opacity: 0.4
+  }));
+
+  const coreCirc = svgEl('circle', {
+    cx: CX, cy: CY, r: CNR,
+    fill: isActiveCenter ? cssVar('--hub-border') : cssVar('--hub-bg'),
+    stroke: cssVar('--hub-border'),
+    'stroke-width': isActiveCenter ? 1.8 : 1.2,
+    class: 'hub-core'
+  });
+  cGrp.appendChild(coreCirc);
+
+  const cTxt = svgEl('text', {
+    x: CX, y: CY + 5,
+    'text-anchor': 'middle',
+    'font-size': '15',
+    'font-weight': '500',
+    'letter-spacing': '.04em',
+    fill: isActiveCenter ? cssVar('--bg') : cssVar('--hub-text'),
+    'font-family': "'Golos Text', sans-serif"
+  });
+  cTxt.textContent = c.id;
+  cGrp.appendChild(cTxt);
+
+  svg.appendChild(cGrp);
+}
+
+function splitLabel(pid) {
+  if (pid.includes('/')) return pid.split('/').map((s, i) => i === 0 ? s + '/' : s);
+  if (pid.length > 9) {
+    const mid = Math.ceil(pid.length / 2);
+    return [pid.slice(0, mid), pid.slice(mid)];
+  }
+  return [pid];
+}
+
+/* ══════════════════════════════════════════════════════
+   ВЫДЕЛЕНИЕ
+   ══════════════════════════════════════════════════════ */
+function selectNode(pid) {
+  /* OSMP: клик открывает режим фокуса с компонентами платформы */
+  if (pid === 'OSMP') {
+    if (activeNode === 'OSMP' && focusMode) { activeNode = null; exitFocus(); updatePanel(null, null); return; }
+    activeNode = 'OSMP';
+    activeEdge = null;
+    updatePanel('OSMP', null);
+    enterFocus();
+    return;
+  }
+
+  if (focusMode) exitFocus();
+  if (activeNode === pid) {
+    activeNode = null;
+    updatePanel(null, null);
+  } else {
+    activeNode = pid;
+    activeEdge = null;
+    updatePanel(pid, null);
+  }
+  renderGraph();
+}
+
+function selectEdge(e) {
+  if (focusMode) exitFocus();
+  if (activeEdge && activeEdge.product === e.product) {
+    activeEdge = null;
+    updatePanel(null, null);
+  } else {
+    activeEdge = e;
+    activeNode = null;
+    updatePanel(null, e);
+  }
+  renderGraph();
+}
+
+/* ══════════════════════════════════════════════════════
+   ПАНЕЛЬ
+   ══════════════════════════════════════════════════════ */
+const LINK_SOURCE_ICONS = {
+  official:  `<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="2" y="1" width="8" height="11" rx="1.5" stroke="#2F5FC4" stroke-width="1.2"/><path d="M4 4.5h4M4 7h4M4 9.5h2" stroke="#2F5FC4" stroke-width="1" stroke-linecap="round"/></svg>`,
+  community: `<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="5" cy="5" r="2.2" stroke="#178F6B" stroke-width="1.2"/><circle cx="9.5" cy="5" r="1.6" stroke="#178F6B" stroke-width="1.2"/><path d="M1.5 12c0-1.8 1.6-3 3.5-3s3.5 1.2 3.5 3" stroke="#178F6B" stroke-width="1.2" stroke-linecap="round"/><path d="M9.5 9c1.4.2 2.5 1.1 2.5 2.5" stroke="#178F6B" stroke-width="1.2" stroke-linecap="round"/></svg>`
+};
+
+const LINK_TAG_LABELS = {
+  collect: { ru:'сбор событий', en:'event collection' },
+  respond: { ru:'реагирование', en:'response' },
+  enrich:  { ru:'обогащение', en:'enrichment' },
+  assets:  { ru:'активы', en:'assets' },
+  other:   { ru:'прочее', en:'other' },
+  detect:  { ru:'обнаружение', en:'detection' }
+};
+
+function sectionsHTML(sections) {
+  if (!sections || sections.length === 0) return '';
+  return sections.map(s => {
+    const items = (s.items || []).map(it => {
+      const text = typeof it === 'string' ? it : (lang === 'ru' ? (it.ru || it.en || '') : (it.en || it.ru || ''));
+      return `<div style="display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--text-2);padding:3px 0;font-weight:300;">
+        <span style="color:var(--text-3);flex-shrink:0;margin-top:2px;">·</span>${text}
+      </div>`;
+    }).join('');
+    return `<hr class="pdiv"/><div class="psec">${loc(s, 'titleRu', 'titleEn')}</div>${items}`;
+  }).join('');
+}
+
+function linkHTML(links) {
+  if (!links || links.length === 0) return '';
+  const rows = links.map(l => {
+    const src = l.source || 'official';
+    const srcClass = src === 'community' ? 'plink-src-community' : 'plink-src-official';
+    const icon = LINK_SOURCE_ICONS[src] || LINK_SOURCE_ICONS.official;
+    const tags = (l.tags || []).map(t => {
+      const tagObj = LINK_TAG_LABELS[t];
+      const tagLabel = tagObj ? (lang === 'ru' ? tagObj.ru : (tagObj.en || tagObj.ru)) : t;
+      return `<span class="plink-tag">${tagLabel}</span>`;
+    }).join('');
+    const tagsRow = tags ? `<div class="plink-tags">${tags}</div>` : '';
+    const label = lang === 'ru' ? l.labelRu : (l.labelEn || l.labelRu);
+    const href = lang === 'ru' ? l.url : (l.urlEn || l.url);
+    return `<a class="plink" href="${href}" target="_blank" rel="noopener">
+      <span class="plink-src ${srcClass}">${icon}</span>
+      <span class="plink-mid">
+        <span class="plink-text">${label || ''}</span>
+        ${tagsRow}
+      </span>
+      <span class="plink-arrow">↗</span>
+    </a>`;
+  }).join('');
+  const legO = LINK_SOURCE_ICONS.official, legC = LINK_SOURCE_ICONS.community;
+  const srcLegend = `<div style="display:flex;align-items:center;gap:10px;">
+    <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text-3);">
+      <span class="plink-src plink-src-official" style="width:18px;height:18px;">${legO}</span>${UI[lang].sourceOfficial}
+    </span>
+    <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text-3);">
+      <span class="plink-src plink-src-community" style="width:18px;height:18px;">${legC}</span>${UI[lang].sourceCommunity}
+    </span>
+  </div>`;
+  return `<hr class="pdiv"/>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+      <div class="psec">${UI[lang].linksHeader}</div>${srcLegend}
+    </div>
+    <div style="display:flex;flex-direction:column;">${rows}</div>`;
+}
+
+function imageHTML(imgRu, imgEn) {
+  const imgSrc = lang === 'ru' ? (imgRu || imgEn) : (imgEn || imgRu);
+  if (!imgSrc) return '';
+  const imgs = Array.isArray(imgSrc) ? imgSrc : [imgSrc];
+  const id = 'img-' + Math.random().toString(36).slice(2);
+  const counter = imgs.length > 1
+    ? `<div style="position:absolute;bottom:8px;right:10px;background:rgba(0,0,0,0.55);color:#fff;font-size:11px;padding:3px 8px;border-radius:8px;pointer-events:none;">1 / ${imgs.length}</div>`
+    : '';
+  setTimeout(() => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', () => openLightbox(imgs, 0));
+  }, 0);
+  return `<div class="pimg-wrap" id="${id}"><img src="${imgs[0]}" alt="" loading="lazy">${counter}</div>`;
+}
+
+function updatePanel(pid, edge) {
+  const pt = document.getElementById('pt');
+  const ps = document.getElementById('ps');
+  const pb = document.getElementById('pb');
+  document.getElementById('pb').scrollTop = 0;
+
+  if (!pid && !edge) {
+    pt.textContent = UI[lang].panelDefaultTitle;
+    ps.textContent = UI[lang].panelDefaultHint;
+    pb.innerHTML = `<div class="pempty"><span class="pempty-icon">⬡</span>${UI[lang].emptyText}</div>`;
+    return;
+  }
+
+  if (pid) {
+    const isCenter = pid === 'OSMP';
+    const prod = isCenter ? CENTER_PRODUCT : PRODUCTS[pid];
+    pt.textContent = loc(prod, 'nameRu', 'nameEn');
+    ps.textContent = isCenter
+      ? (loc(prod, 'categoryRu', 'categoryEn') || UI[lang].badgePlatform)
+      : (prod.categoryRu ? loc(prod, 'categoryRu', 'categoryEn') : UI[lang].defaultProductCategory);
+
+    let badgeHtml = '';
+    if (isCenter) {
+      badgeHtml = `<span class="pbadge" style="background:${cssVar('--hub-bg')};color:${cssVar('--hub-text')};border:1px solid ${cssVar('--hub-border')};">${UI[lang].badgePlatform}</span>`;
+    } else {
+      const g = getGroup(pid);
+      const groupName = GROUP_NAMES[g.id] ? (lang === 'ru' ? GROUP_NAMES[g.id].ru : GROUP_NAMES[g.id].en) : g.id;
+      badgeHtml = `<span class="pbadge" style="background:${cssVar(g.bgVar)};color:${cssVar(g.textVar)};border:1px solid ${cssVar(g.borderVar)};">${groupName}</span>`;
+      if (prod.platform) {
+        badgeHtml += ` <span class="pbadge" style="background:var(--tag-bg);color:var(--tag-fg);border:1px solid var(--border-strong);">${UI[lang].badgePartOfPlatform}</span>`;
+      }
+    }
+
+    pb.innerHTML = `
+      <div class="pbadges">${badgeHtml}</div>
+      ${imageHTML(prod.imgRu, prod.imgEn)}
+      <p class="pdesc">${loc(prod, 'descRu', 'descEn')}</p>
+      ${sectionsHTML(prod.sections)}
+      ${linkHTML(prod.links)}`;
+    return;
+  }
+
+  if (edge) {
+    const g = getGroup(edge.product);
+    pt.textContent = `${edge.product} ↔ OSMP`;
+    ps.textContent = edge.categoryRu
+      ? loc(edge, 'categoryRu', 'categoryEn')
+      : (edge.future ? UI[lang].plannedCategory : UI[lang].defaultEdgeCategory);
+    const desc = loc(edge, 'descRu', 'descEn');
+    pb.innerHTML = `
+      <div class="pbadges">
+        <span class="pbadge" style="background:${cssVar(g.bgVar)};color:${cssVar(g.textVar)};border:1px solid ${cssVar(g.borderVar)};">${edge.product}</span>
+        <span class="pbadge" style="background:${cssVar('--hub-bg')};color:${cssVar('--hub-text')};border:1px solid ${cssVar('--hub-border')};">OSMP</span>
+        ${edge.future ? `<span class="pbadge" style="background:var(--tag-bg);color:var(--tag-fg);border:1px dashed var(--border-strong);">${UI[lang].plannedCategory}</span>` : ''}
+      </div>
+      ${imageHTML(edge.imgRu, edge.imgEn)}
+      <p class="pdesc">${desc.replace(/\n/g,'<br>')}</p>
+      ${sectionsHTML(edge.sections)}
+      ${linkHTML(edge.links)}`;
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   LIGHTBOX
+   ══════════════════════════════════════════════════════ */
+let lbImgs = [], lbIdx = 0;
+
+function openLightbox(imgs, idx) {
+  lbImgs = Array.isArray(imgs) ? imgs : [imgs];
+  lbIdx = idx || 0;
+  renderLightbox();
+  document.getElementById('lightbox').classList.add('open');
+}
+
+function renderLightbox() {
+  document.getElementById('lightbox-img').src = lbImgs[lbIdx];
+  const total = lbImgs.length;
+  document.getElementById('lb-counter').textContent = total > 1 ? `${lbIdx + 1} / ${total}` : '';
+  document.getElementById('lb-prev').style.display = total > 1 ? 'flex' : 'none';
+  document.getElementById('lb-next').style.display = total > 1 ? 'flex' : 'none';
+}
+
+function lbNav(dir) {
+  lbIdx = (lbIdx + dir + lbImgs.length) % lbImgs.length;
+  renderLightbox();
+}
+
+function closeLightbox(e) {
+  if (!e || e.target === document.getElementById('lightbox')) {
+    document.getElementById('lightbox').classList.remove('open');
+    document.getElementById('lightbox-img').src = '';
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape')      closeLightbox();
+  if (e.key === 'ArrowRight')  lbNav(1);
+  if (e.key === 'ArrowLeft')   lbNav(-1);
+});
+
+/* ══════════════════════════════════════════════════════
+   ЯЗЫК + ТЕМА + FADE + INIT
+   ══════════════════════════════════════════════════════ */
+function setLang(l) {
+  lang = l;
+  document.documentElement.setAttribute('lang', l);
+  document.getElementById('lb-ru').classList.toggle('on', l === 'ru');
+  document.getElementById('lb-en').classList.toggle('on', l === 'en');
+  document.getElementById('topbar-title').textContent = UI[lang].topbarTitle;
+  document.getElementById('focus-hint').textContent = UI[lang].focusHint;
+  document.getElementById('leg1').textContent = UI[lang].legendPlatform;
+  document.getElementById('leg2').textContent = UI[lang].legendFuture;
+  renderGraph();
+  if (activeComponent) {
+    renderComponentPanel(activeComponent);
+  } else {
+    updatePanel(activeNode, activeEdge);
+  }
+}
+
+function toggleTheme() {
+  const html = document.documentElement;
+  html.setAttribute('data-theme', html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  renderGraph();
+  if (activeComponent) renderComponentPanel(activeComponent);
+  else updatePanel(activeNode, activeEdge);
+}
+
+const pbEl  = document.getElementById('pb');
+const fadeEl = document.getElementById('pb-fade');
+function updateFade() {
+  fadeEl.classList.toggle('hidden', pbEl.scrollHeight - pbEl.scrollTop - pbEl.clientHeight < 8);
+}
+pbEl.addEventListener('scroll', updateFade);
+new MutationObserver(updateFade).observe(pbEl, { childList: true, subtree: true });
+
+document.getElementById('graph').addEventListener('click', (ev) => {
+  if (ev.target.tagName === 'svg' && focusMode) {
+    activeNode = null;
+    exitFocus();
+    updatePanel(null, null);
+  }
+});
+
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && focusMode) {
+    activeNode = null;
+    exitFocus();
+    updatePanel(null, null);
+  }
+});
+
+renderGraph();
+updatePanel(null, null);
+
+</script>
+</body>
+</html>
