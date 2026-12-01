@@ -95,12 +95,6 @@ Open `index.html` in any modern browser. That's it.
 
 > Offline note: the *Golos Text* font loads from Google Fonts. Without internet the page falls back to a system font; everything else works the same.
 
-## Deploy on GitHub Pages
-
-1. Make sure the main file is named `index.html` and sits in the repo root, next to the `img/` folder.
-2. **Settings → Pages → Source:** *Deploy from a branch* → `main` / `(root)`.
-3. Wait a minute, then open the URL shown on that page.
-
 ## Edit the content
 
 All data lives at the top of the `<script>` block in `index.html`:
